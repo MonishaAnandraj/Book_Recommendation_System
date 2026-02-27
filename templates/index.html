@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShelfScanner - AI Book Recommender</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #000;
+        }
+
+        .recommendation-card {
+            border-radius: 12px;
+            background: linear-gradient(to bottom, #6a11cb, #2575fc);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+            height: 380px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .recommendation-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: white;
+            padding: 5px;
+            margin: 5px;
+        }
+
+        .recommendation-card h5 {
+            font-size: 16px;
+            color:#000;
+            font-family: cursive;
+            font-weight: bold;
+        }
+
+        .recommendation-card p {
+            margin-top: auto;
+            font-size: 14px;
+        }
+
+        .pagination input {
+            width: 60px;
+            display: inline-block;
+        }
+
+        .header {
+            padding: 30px 0;
+            text-align: center;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .download-btn {
+            margin-top: 20px;
+        }
+
+        .text-author {
+            color: #000;
+            font-weight: bold;
+            font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
+        }
+
+        .texts {
+            color: white;
+        }
+
+        .alt-img{
+            color: #000;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <div class="header">
+            <h1>ShelfScanner</h1>
+            <p class="lead">AI-Powered Book Recommendations</p>
+        </div>
+
+        <!-- Search Form -->
+        <form method="POST" class="row g-3 mb-4 justify-content-center">
+            <div class="col-md-6">
+                <input type="text" name="book" class="form-control form-control-lg" placeholder="Enter Book Title"
+                    value="{{ book_input }}" required>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary btn-lg">Search</button>
+            </div>
+        </form>
+
+        {% if book_title_corrected %}
+        <div class="mb-3">
+            <h4 class="texts">Recommendations for: <strong>{{ book_title_corrected }}</strong></h4>
+            <p class="texts">Total recommendations: {{ total_recs_count }}</p>
+        </div>
+
+        <!-- Recommendations List -->
+        <div class="row">
+            {% for rec in recommendations %}
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="card recommendation-card p-3">
+                    {% if rec.image %}
+                    <img src="{{ rec.image }}" alt="No Image" class="card-img-top">
+                    {% else %}
+                    <img class="alt-img" src="https://via.placeholder.com/200x250?text=No+Image" alt="No Image">
+                    {% endif %}
+                    <h5>{{ rec.title }}</h5>
+                    <p class="text-author">Author: {{ rec.author }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if total_pages > 1 %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page > 1 %}
+                <li class="page-item">
+                    <a class="page-link" href="/?book={{ book_input }}&page={{ page-1 }}">Previous</a>
+                </li>
+                {% endif %}
+
+                <li class="page-item disabled">
+                    <span class="page-link">Page {{ page }} of {{ total_pages }}</span>
+                </li>
+
+                {% if page < total_pages %} <li class="page-item">
+                    <a class="page-link" href="/?book={{ book_input }}&page={{ page+1 }}">Next</a>
+                    </li>
+                    {% endif %}
+            </ul>
+
+            <!-- Jump to page -->
+            <form method="GET" class="d-flex justify-content-center mt-2">
+                <input type="hidden" name="book" value="{{ book_input }}">
+                <input type="number" class="form-control me-2" name="page" min="1" max="{{ total_pages }}"
+                    placeholder="Page">
+                <button type="submit" class="btn btn-outline-primary">Go</button>
+            </form>
+        </nav>
+        {% endif %}
+
+        <!-- Download Button -->
+        <div class="text-center download-btn">
+            <a href="/download?book={{ book_input }}" class="btn btn-success btn-lg">Download Full List as Excel</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

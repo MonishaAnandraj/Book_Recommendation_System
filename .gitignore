@@ -1,0 +1,11 @@
+# Ignore dataset folder
+dataset/
+
+# Ignore CSV files
+*.csv
+
+# Ignore Python cache
+__pycache__/
+
+# Ignore virtual environment
+venv/
